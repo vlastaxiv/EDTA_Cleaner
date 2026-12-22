@@ -1,9 +1,12 @@
-# EDTA Blood RNA QC
+# 🩸 EDTA Cleaner – Gene Expression Quality Control in EDTA Blood
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20616059.svg)](https://doi.org/10.5281/zenodo.20616059)
 
-A Streamlit app for automated quality control of EDTA-tube blood RNA profiles using a custom-trained Support Vector Machine (SVM) model.
-The model was developed on internally generated experimental data. The app performs ΔCq normalization (using internal reference genes) and evaluates each sample using a fixed preprocessing and classification pipeline. PCA is used only for visualization (2D projection); classification is computed in the full feature space. Features include interactive PCA plots, adjustable False Negative Rate (FNR) thresholds, and Excel report export.
+**Version 2.0.0**
+
+A Streamlit app for automated quality control of gene expression profiles obtained from blood samples collected in EDTA tubes using a custom-trained Support Vector Machine (SVM) model.
+
+The model was developed on internally generated experimental data. The app performs ΔCq normalisation (using three internal reference genes, *GAPDH*, *GUSB* and *PPIB*) and evaluates each sample using a fixed preprocessing and classification pipeline. PCA is used only for visualisation (2D projection). Classification is computed in the full feature space. Features include interactive PCA plots, two fixed operating thresholds (Safe and Relaxed), and Excel report export.
 
 ---
 
@@ -13,22 +16,16 @@ The model was developed on internally generated experimental data. The app perfo
 
 **B. Application usage**
 
-1. Clone the Repository  
-2. Installation  
-3. Usage  
-4. Repository Structure  
-5. Input Data & Data Format  
-6. Error Handling  
-7. Contributions  
-8. Citation  
-9. Contact
+1. 📥 Choose your preferred version
+2. 🧪 Using EDTA Cleaner
+3. 📊 Input Data & Data Format
+4. ❌ Error Handling
+5. 📁 Repository Structure
+6. Contributions
+7. 📑 Citation
+8. ✉️ Contact
 
-**C. Model Development**
-
-10. Model Development & Jupyter Notebooks  
-11. Model files
-
-----
+---
 
 # A. Licence
 
@@ -42,317 +39,171 @@ See the [LICENSE](LICENSE) file for details.
 
 # B. Application usage
 
-## Download the Repository
+## 📥 Choose your preferred version
 
-All commands shown in grey boxes below should be typed into a command-line window:
+### 🖥️ EDTA Cleaner for Windows – Quick Start
 
-- **Windows:** open **PowerShell** or **Command Prompt** from the Start menu.
-- **macOS:** open **Terminal** from Applications > Utilities.
-- **Linux:** open your usual terminal application.
+For users who want to run the application without installing Python or Conda.
 
-You can also use the built-in terminal in Visual Studio Code: open the project folder in VS Code, then choose **Terminal > New Terminal**.
+📖 [Download and installation instructions](EDTA_Cleaner_Windows/README.txt)
 
-The archived software versions are available on Zenodo:
+---
 
-```text
-[https://doi.org/10.5281/zenodo.20616059]
-```
-For installation and routine use, download the current repository from GitHub:
+### 💻 EDTA Cleaner – Development
 
-```text
-git clone https://github.com/vlastaxiv/EDTA_Cleaner.git
-```
+For users who want to run the application using Python, explore the source code or reproduce the analyses presented in the article.
 
-Then go into the downloaded folder:
+This version includes:
 
-```text
-cd EDTA_Cleaner
-```
-Keep the EDTA_Cleaner folder in one stable location on your computer after setup. If you move or rename the folder later, open a new terminal and run cd into the new location before starting the app again.
+- Application source code
+- Experimental datasets
+- Trained SVM model and PCA
+- Safe and Relaxed operating thresholds
+- Four Jupyter notebooks with saved outputs and figures
+- Example input files
 
+📖 [Installation instructions](EDTA_Cleaner_Development/README.md)
 
-## Installation
+---
 
-The app needs its own Python environment. Create and activate the environment before starting the app.
+## 🧪 Using EDTA Cleaner
 
-The environment only needs to be created once. After it has been created, you do not need to repeat the creation step every time. However, you must activate the environment each time before starting the app.
+### ◀️ Left sidebar
 
-**Requirements**
+**1. Choose one of three input options**
 
-- Python 3.10.18
-- Python packages listed in src/requirements.txt or src/environment.yml
-- Conda (recommended) or Python venv
+- **Built-in example** – select **Use built-in example dataset (demo only)** to test the application with 92 samples.
+- **Example files** – click **Browse files** and select a file from `Examples` (Windows Quick Start) or `data_for_testing` (Development). Use `Article_example.xlsx` to reproduce the case study (69 samples).
+- **Your own data** – click **Browse files** and upload your CSV or Excel (.xlsx) file. See **File requirements**.
 
-Choose **one** of the installation options below.
+**2. Choose an operating threshold**
 
-The Conda environment in this guide is called **edta_cleaner**.
+- **Safe threshold (default)** – none of the nine POOR samples in TEST2 passed.
+- **Relaxed threshold** – one of the nine POOR samples in TEST2 passed.
 
-The Python venv folder in this guide is called **edta_cleaner_venv**.
+### 🖥️ Main panel
 
-If you are a beginner, keep these names exactly as written. If you choose a different name, you must use your own name in all later activation commands too.
+**3. Run the prediction**
 
-### Option 1: Conda environment (recommended)
+- Review the normalised ΔCq values and the PCA plot.
+- Scroll down and click **Run Prediction**.
+- Review the SVM decision-boundary plot and the results table.
 
-Create the environment from the included Conda file. This command creates a Conda environment named **edta_cleaner**:
+**4. Interpret the results**
 
-```text
-conda env create -n edta_cleaner -f src/environment.yml
-```
+- **PASS** – the sample score is above the selected threshold.
+- **FLAG** – the sample score is at or below the selected threshold.
 
-Run this creation command only once.
+**5. Export the results**
 
-The app is now installed. To start it, continue to the Usage section below.
+- Scroll down and click **Download Results (.xlsx)**.
 
-### Option 2: Python venv + pip
+---
 
-Create a virtual environment inside the project folder. This command creates a folder named **edta_cleaner_venv**.
+## 📊 Input Data & Data Format
 
-On Windows:
+- Upload a **CSV or Excel (.xlsx)** file with one sample per row.
+- The first column must be named `sample` and contain unique sample IDs.
+- Enter non-normalised Cq values for seven marker genes and three reference genes (*GAPDH*, *GUSB* and *PPIB*).
+- Missing values are not allowed. Decimal commas are automatically converted to dots.
 
-```text
-py -3.10 -m venv edta_cleaner_venv
-```
-
-On macOS / Linux:
+**Required columns**
 
 ```text
-python3.10 -m venv edta_cleaner_venv
+sample, BTG3, CD69, CXCR1, CXCR2, FCGR3A, GAPDH, GUSB, JUN, PPIB, STEAP4
 ```
 
-Run this creation command only once.
+The application automatically normalises Cq values.
 
-Activate the environment now so that the required packages are installed into it.
+**ΔCq = Cq_gene − mean(Cq_GAPDH, Cq_GUSB, Cq_PPIB)**
 
-On Windows:
+### 📁 Data folders
 
-```text
-edta_cleaner_venv\Scripts\activate
-```
+- `data/` – datasets required for running the application and reproducing the analyses. Do not modify or delete these files.
+- `data_for_testing/` – example files for users to test the application and prepare their own input data.
 
-On macOS / Linux:
+In the Windows Quick Start version, the example files are available in the `Examples` folder.
 
-```text
-source edta_cleaner_venv/bin/activate
-```
+---
 
-Install the required packages:
+## ❌ Error Handling
 
-```text
-pip install -r src/requirements.txt
-```
+Upload the example files individually using **Browse files** to test error handling.
 
-The app is now installed. To start it, continue to the Usage section below.
+- **Windows Quick Start:** `Examples/Error_examples/`
+- **Development:** `data_for_testing/Error_examples/`
 
+| Example file | Description | Expected behaviour |
+|---|---|---|
+| `missing_col.csv` | Missing reference gene (*PPIB*) | Warning |
+| `mixed_types.csv` | Non-numeric Cq values | Warning |
+| `with_NANA.csv` | Missing Cq values | Warning |
+| `extra_cols.csv` | Two additional columns | Accepted – extra columns are ignored |
 
-## Usage
+Correct the reported errors and upload the file again. Restarting the application is not necessary.
 
-### Quick start
-
-Use these steps when you simply want to start the app.
-
-1. Open a terminal in the EDTA_Cleaner folder.
-
-2. Activate the environment according to the installation option you used.
-
-   If you installed the app with Conda:
-
-   ```text
-   conda activate edta_cleaner
-   ```
-
-   If you installed the app with Python venv on Windows:
-
-   ```text
-   edta_cleaner_venv\Scripts\activate
-   ```
-
-   If you installed the app with Python venv on macOS / Linux:
-
-   ```text
-   source edta_cleaner_venv/bin/activate
-   ```
-
-3. Start the app from the project folder:
-
-   ```text
-   python run_streamlit.py
-   ```
-
-4. The Streamlit app should open automatically in a new browser window or tab.
-   If it does not open automatically, copy the local URL printed in the
-   terminal into your browser. It usually looks like this:
-
-   ```text
-   http://localhost:8501
-   ```
-
-### Why not run Streamlit directly?
-
-Use `python run_streamlit.py` as the standard start command.
-
-On some Windows Conda installations, the direct command below may fail before
-the app is loaded:
-
-```text
-streamlit run src/app.py
-```
-
-The error can look like this:
-
-```text
-ssl.SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data
-```
-
-This is caused by Python reading a malformed certificate from the Windows
-certificate store while Streamlit is starting. It is not an error in the EDTA
-Cleaner app or in the SVM model. The included `run_streamlit.py` launcher avoids
-that startup problem and then runs the same Streamlit app.
-
-### Optional next steps inside the app
-
-After the app is open, choose what you want to do.
-
-- **Try the demo dataset**
-
-  The built-in example dataset is optional. It is only a demo dataset for testing that the app works. You do not need to use it before uploading your own data.
-
-  To use the demo data, select **Built-in example dataset** in the sidebar.
-
-- **Upload your own data**
-
-  To analyze your own samples, click **Browse files** and select a CSV or Excel (.xlsx) file.
-
-  Your file must follow the input format described in the **Input Data & Data Format** section below.
-
-- **Adjust the False Negative Rate (FNR)**
-
-  False Negative Rate (FNR) controls how strict the app is when deciding whether a sample is OK according to the pipeline.
-
-  At **FNR = 0%**, the app uses the most conservative validated operating threshold, called the safe threshold. Only samples above this threshold are classified as OK.
-
-  Increasing FNR shifts the operating threshold, so more borderline samples may be classified as OK according to the pipeline.
-
-- **Run prediction and export results**
-
-  Click **Run Prediction** to calculate the quality assessment. The app will show the SVM decision-boundary plot and the results table. You can then download the Excel report.
-
+---
 
 ## 📁 Repository Structure
 
 The repository contains the following key components:
 
-- src/ — Streamlit app and utility scripts
-- models/ — saved trained model pipeline (final_pipeline_v1_2025-12-09.joblib), PCA object (pca2.joblib), and safe threshold (safe_threshold.json)
-- notebooks/ — Jupyter notebooks used for model development and evaluation
-- data/ — input dataset used for model training (train_165_data.csv)
-- data_for_testing/ — example files for user testing and upload validation
-- src/requirements.txt — list of required Python packages
-- src/environment.yml — conda environment specification
-- README.md — project documentation (this file)
+### 📁 EDTA_Cleaner_Windows/
 
-   
-## 📊 Input Data & Data Format
+- `README.txt` — Windows Quick Start instructions
 
-###  Input file format for prediction
+The complete Windows application is available as a ZIP file in [GitHub Releases](https://github.com/vlastaxiv/EDTA_Cleaner/releases).
 
-- File format: **CSV** or **Excel (.xlsx)**
-- Each row corresponds to one sample.
-- The first column must be named **sample** and should contain sample names or sample IDs.
-- All gene columns must contain raw Cq values as directly exported from the qPCR machine.
-- Do not upload already normalized data; normalization is performed automatically in the app.
-- Required columns:
-sample, BTG3, CD69, CXCR1, CXCR2, FCGR3A, GAPDH, GUSB, JUN, PPIB, STEAP4
-- No missing values allowed.
-- Decimal commas will be automatically converted to dots.
+### 📁 EDTA_Cleaner_Development/
 
-### Reference genes used for normalization
+- `src/` — Streamlit app and utility scripts
+- `models/` — saved trained model pipeline (`final_pipeline_v2_2026-12-17.joblib`), PCA object (`pca2_164_2026-12-17.joblib`), and operating thresholds (`safe_threshold.json` and `relaxed_threshold.json`)
+- `notebooks/` — four Jupyter notebooks used for model development, evaluation and figure generation. All four notebooks include saved outputs and figures, allowing users to inspect the results without rerunning the analyses.
+- `data/` — input datasets used for model training, testing and case study analysis
+  - `train_164_data.csv` — processed input data (ΔCq values) used for model training.
+  - `train_164_data_cleaned.csv` — processed input data used for model selection and cross-validation.
+  - `test1_data.csv` and `test2_data.csv` — data from the same 23 samples measured in two separate experiments.
+  - `unknown_only.csv` — normalised data for the 69 case-study samples.
+  - `example_new_samples.csv` — built-in demo dataset containing 92 samples.
+- `data_for_testing/` — example files for user testing and upload validation
+  - `excel_test1_set.xlsx` — TEST1 samples.
+  - `excel_test2_set.xlsx` — TEST2 samples.
+  - `excel_unknown_test2.xlsx` and `excel_unknown_test2.csv` — the same 92 samples as in the built-in demo dataset, provided as non-normalised Cq values.
+  - `Article_example.xlsx` — non-normalised Cq values for the 69 samples analysed in the case study. A detailed description of this example and the corresponding results can be found in the article.
+  - `Error_examples/` — example files for testing input validation and error handling.
+- `run_streamlit.py` — script for starting the application
+- `src/requirements.txt` — list of required Python packages
+- `src/environment.yml` — Conda environment specification
+- `README.md` — installation instructions
 
-- GAPDH, GUSB, PPIB
+### 📄 Additional files
 
-### ΔCq normalization (performed automatically in the Streamlit app)
+- `CITATION.cff` — software citation information
+- `LICENSE` — MIT licence
+- `README.md` — project documentation (this file)
 
-1. Compute mean Cq of reference genes for each sample.
-2. ΔCq = (Cq_gene – Cq_ref_mean)
-
-### Data included in repository
-
-- data/train_165_data.csv — processed input data (ΔCq values) used for model training.
-- data_for_testing/ — example files for user testing and error handling demonstration.
-
-
-## ❌ Error Handling
-
-- The app validates input files before processing.
-- File-format or validation errors display a friendly warning in the main panel.
-- Common errors handled:
-  - Missing required columns
-  - Non-numeric or invalid Cq values
-  - Missing values
-  - Incorrect file format (only CSV or XLSX accepted)
-
+---
 
 ## Contributions
 
 This repository is not open for external contributions. For any issues or questions, please contact the author directly.
 
+---
 
 ## 📑 Citation
 
-If you use EDTA Cleaner, please cite the archived software release:
+If you use EDTA Cleaner, please cite the archived software release.
 
-Korenková V. (2026). EDTA Cleaner (v1.0.2). Zenodo. https://doi.org/10.5281/zenodo.20616059
+*Korenková V. (2026). EDTA Cleaner (v2.0.0). Zenodo. <https://doi.org/10.5281/zenodo.25532246>*
 
-If you use this code or parts of this pipeline in your own work or publication, please cite the associated article:
+If you use this code or parts of this pipeline in your own work or publication, please cite the associated article.
 
 [Full citation will be added here once published]
 
+---
+
 ## ✉️ Contact
 
-For questions or support, please contact: ctrnacta@yahoo.com.  
+For questions or support, please contact ctrnacta@yahoo.com.  
 
-_Last updated: 2026-06-12_
-
-----
-
-# C. Model Development
-
-## 🔬 Model Development in Jupyter Notebooks
-
-The SVM model was developed using blood RNA profiles obtained from EDTA tubes.
-
-### 1️⃣ 1_SVM_model_kernel_20260126.ipynb 
-
-- kernel screening (polynomial vs RBF) on donor-disjoint folds using threshold-free evaluation ROC/AUC
-- selection of final hyperparameters
-
-### 2️⃣ 2_SVM_model_development_20260126.ipynb 
-
-- final model development: training of the fixed pipeline (StandardScaler + polynomial-kernel SVM)
-- validation on TEST2-R23
-- definition of the safe threshold (FNR = 0) as the maximum decision score observed among poor-quality samples in the reference data (DEV-165 + TEST2-R23)
-
-### 3️⃣ 3_SVM_decision_boundary_20260611.ipynb
-
-- model application and threshold exploration:
-- uses the unchanged final model (final_pipeline_v1_2025-12-09.joblib) together with the predefined thresholds (no retraining or recalibration)
-- computes decision scores for DEV-165, TEST1-23, TEST2-R23, and UNKNOWNS-69 and converts them to QC calls using fixed operating thresholds
-- visualizes the decision boundary in PCA space by evaluating the full-space classifier on a PCA grid mapped back to the original feature space (PCA is used for plotting only; classification is performed in the 7D marker space)
-
-### 4️⃣ 4_tumour_marker_case_study_silhouette_20260611.ipynb
-
-- reproduces the tumour-marker case-study analysis for UNKNOWNS-69
-- computes shared PC1-PC2 PCA projections for Fig. 6 and full-space silhouette scores for the manuscript and Supplementary Table S13
-- performs stratified random-removal analysis to test whether the EDTA Cleaner-filtered improvement exceeds arbitrary sample removal
-- uses the case-study CSV files stored in data/
-
-## 📦 Model files
-
-The pipelines are stored in the models/ directory:
-
-   - final_pipeline_v1_2025-12-09.joblib — deployed classification pipeline
-   - pca2.joblib - PCA model used only for 2D visualization
-   - safe_threshold.json - stored safe-threshold value used as the strictest operating point (FNR = 0)
-
-This file is automatically loaded by the Streamlit app to perform predictions on new data.
-
----
+_Last updated: 2026-12-22_
